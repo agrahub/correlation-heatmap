@@ -2,33 +2,24 @@
 
 ## 1. Document Control
 
-| Field            | Description                        |
-| ---------------- | ---------------------------------- |
-| Document Name    | Project Coding Standards           |
-| Project Name     | [Project Name]                     |
-| Document Version | [Version]                          |
-| Status           | [Draft / Active / Deprecated]      |
-| Last Updated     | [YYYY-MM-DD]                       |
-| Maintained By    | [Individual / Team / Organization] |
+| Field            | Description              |
+| ---------------- | ------------------------ |
+| Document Name    | Project Coding Standards |
+| Project Name     | Correlation Heatmap      |
+| Document Version | 1.0.0                    |
+| Status           | Active                   |
+| Last Updated     | 2026-12-26               |
+| Maintained By    | Agra Yuda                |
 
 ## 2. Purpose and Scope
 
 ### 2.1 Purpose
 
-This document defines the programming conventions, implementation rules, and code quality standards specific to this project's codebase.
-
-Its purpose is to maintain consistency, readability, and maintainability across the implementation.
+This document defines Python, framework, formatting, dependency, and testing conventions specific to `correlation-heatmap` to maintain consistency, readability, and maintainability.
 
 ### 2.2 Applicability
 
-These standards apply to relevant implementation artifacts, including:
-
-- Application source code.
-- Tests and test utilities.
-- Scripts and automation code.
-- Project-specific configuration code.
-
-Only include standards relevant to the project's actual implementation.
+Applies to all source code in `src/correlation_heatmap/`, automated tests in `tests/`, and project configuration files.
 
 ### 2.3 Relationship with Other Documents
 
@@ -36,190 +27,142 @@ Only include standards relevant to the project's actual implementation.
 | ------------------------------------ | ----------------------------------------------- |
 | `AGENTS.md`                          | Instructions and workflow for AI coding agents. |
 | `SOFTWARE_DEVELOPMENT_GUIDELINES.md` | General software engineering principles.        |
-| `PROJECT_SPECIFICATION.md`           | Project requirements and specifications.        |
+| `docs/PROJECT_SPECIFICATION.md`      | Project requirements and specifications.        |
 | `README.md`                          | Project overview, setup, and usage.             |
 | `docs/adr/`                          | Architectural and technical decision records.   |
-
-This document complements these references and does not replace their responsibilities.
 
 ## 3. General Coding Conventions
 
 ### 3.1 Naming Conventions
 
-Define naming conventions for relevant code elements.
-
-| Element            | Convention   | Example   |
-| ------------------ | ------------ | --------- |
-| Variables          | [Convention] | [Example] |
-| Constants          | [Convention] | [Example] |
-| Functions          | [Convention] | [Example] |
-| Classes            | [Convention] | [Example] |
-| Modules / Files    | [Convention] | [Example] |
-| Interfaces / Types | [Convention] | [Example] |
-| Packages           | [Convention] | [Example] |
+| Element         | Convention         | Example                      |
+| --------------- | ------------------ | ---------------------------- |
+| Variables       | `snake_case`       | `rolling_window`             |
+| Constants       | `UPPER_SNAKE_CASE` | `DEFAULT_TICKERS`            |
+| Functions       | `snake_case`       | `compute_correlation_matrix` |
+| Classes         | `PascalCase`       | `CorrelationPair`            |
+| Modules / Files | `snake_case.py`    | `correlation.py`             |
+| Packages        | `snake_case`       | `correlation_heatmap`        |
 
 ### 3.2 Formatting and Style
 
-- Indentation: [Spaces / Tabs; width]
-- Maximum line length: [Value]
-- Quote style: [Single / Double]
-- Trailing commas: [Required / Optional / Prohibited]
-- Import organization: [Rules]
-- Other formatting conventions: [Rules]
+Formatting and import sorting are enforced by **`ruff`** configured in `pyproject.toml`:
+
+- Indentation: 4 spaces (PEP 8).
+- Maximum line length: 88 characters (Ruff default).
+- Quote style: Double quotes (`"`).
+- Import organization: Standard library, third-party, local package (`ruff` rule set `I`).
 
 ### 3.3 Comments and Documentation
 
-- Document public APIs and important interfaces.
-- Explain non-obvious implementation decisions.
-- Avoid redundant comments that merely restate the code.
-- Follow the applicable language-specific documentation conventions.
-- Specify required documentation formats where applicable.
+- Document all public functions in `data.py`, `correlation.py`, and `charts.py` using Google- or NumPy-style docstrings (parameters, return types, exceptions, and units).
+- Explain non-obvious quantitative or numerical guards (e.g., clamping `2 * (1 - rho)` at `>= 0.0` before `np.sqrt`, handling diagonal exclusion for pair ranking).
+- Keep user-facing educational explanations inside `explanations.py` rather than burying long prose strings in `app.py`.
+- Avoid redundant comments that merely restate obvious code.
 
 ## 4. Language-Specific Standards
 
-Create a subsection for each programming language used in the project.
-
-### 4.1 [Programming Language]
+### 4.1 Python
 
 **Version and Compatibility**
 
-- Required language version: [Version]
-- Compatibility requirements: [Constraints]
+- Required language version: `>=3.12` (local dev: Python 3.14).
 
 **Coding Conventions**
 
-- Naming conventions: [Rules]
-- Type annotations or declarations: [Rules]
-- Function and class definitions: [Rules]
-- Error handling: [Rules]
-- Documentation conventions: [Rules]
-- Language-specific implementation practices: [Rules]
+- Use explicit type annotations on all public function signatures (`from __future__ import annotations` where helpful).
+- Prefer vectorized `pandas` / `numpy` operations over explicit Python loops for time-series calculations.
+- Raise explicit exceptions (`ValueError`, `RuntimeError`) with actionable messages rather than returning silent `None` on invalid inputs.
+- Use `Literal` or `Enum` types for constrained parameters (`"simple" | "log"`, `"pearson" | "spearman" | "kendall"`, `"drop" | "ffill"`, `"D" | "W" | "M"`).
 
 **Code Quality Tools**
 
-- Linter: [Tool and configuration]
-- Formatter: [Tool and configuration]
-- Static analysis: [Tool and configuration]
-- Type checker: [Tool and configuration, if applicable]
-
-**Additional Rules**
-
-- [Project-specific language rules]
-
-### 4.2 [Additional Programming Language]
-
-[Repeat the subsection when applicable.]
+- Linter & Formatter: `ruff check` and `ruff format` (configured in `pyproject.toml`).
+- Type Checker: `pyright` (run via `uv run pyright`).
+- Pre-commit Hooks: **Mandatory** `pre-commit` configured in `.pre-commit-config.yaml` to run `ruff-check`, `ruff-format`, and `pyright` before commits (install with `uv run pre-commit install`).
 
 ## 5. Framework and Library Conventions
 
-Define implementation conventions for frameworks and major libraries.
+### 5.1 `pandas`, `numpy` & `scipy`
 
-### 5.1 [Framework / Library]
+- Never mutate caller `DataFrame` / `Series` inputs in place; return new objects.
+- Keep the standardized returns-table shape: sorted `DatetimeIndex` named `Date`, one numeric column per ticker symbol.
+- Before calling `scipy.cluster.hierarchy.linkage`:
+  - Verify there are `>= 3` tickers and no `NaN` / infinite entries.
+  - Symmetrize the distance matrix and enforce an exact `0.0` diagonal before `squareform(..., checks=True)`.
+  - Clamp `2.0 * (1.0 - corr)` with `np.clip(..., 0.0, 4.0)` before taking `np.sqrt` to avoid floating-point `NaN`s.
 
-- Required usage patterns: [Rules]
-- Component or module implementation conventions: [Rules]
-- State and data management conventions: [Rules]
-- Error handling conventions: [Rules]
-- Configuration usage: [Rules]
-- Prohibited or discouraged practices: [Rules]
+### 5.2 `yfinance`
 
-### 5.2 [Additional Framework / Library]
+- Isolate all `yfinance` API calls strictly inside `data.py`; never import `yfinance` in `correlation.py`, `charts.py`, or `explanations.py`.
+- Normalize both single-ticker and multi-ticker `MultiIndex` column layouts returned by `yfinance`.
 
-[Repeat the subsection when applicable.]
+### 5.3 `streamlit` & `plotly`
+
+- Keep `streamlit` code strictly inside `app.py`.
+- Wrap `yfinance` fetches with `@st.cache_data(ttl=3600)`.
+- Build Plotly `go.Figure` objects inside `charts.py` and pass them to `st.plotly_chart(...)` in `app.py`.
+- Render correlation heatmaps with a diverging color scale centered at `zmid=0`, fixed bounds `zmin=-1, zmax=1`, and visible numeric cell labels so values do not rely on color alone.
 
 ## 6. Code Organization and Dependency Conventions
 
 ### 6.1 Module and Component Conventions
 
-Define implementation-level conventions that complement the architecture documented in the PSD.
-
-- Keep modules and components focused on clearly defined responsibilities.
-- Maintain appropriate separation of concerns.
-- Avoid unnecessary coupling between modules.
-- Follow established project interfaces and architectural boundaries.
-- Place shared functionality according to established project conventions.
+- `data.py`, `correlation.py`, and `explanations.py` MUST NOT import `streamlit` or `plotly`.
+- Keep each module focused on one layer:
+  - `data.py` — data loading, cleaning, alignment, returns calculation.
+  - `correlation.py` — static/rolling correlation, pair highlights, hierarchical clustering.
+  - `charts.py` — Plotly figures.
+  - `explanations.py` — concise in-app educational text and tooltip constants.
+  - `app.py` — Streamlit UI wiring and caching.
 
 ### 6.2 Dependency Conventions
 
-- Prefer existing project dependencies when appropriate.
-- Avoid unnecessary or duplicate dependencies.
-- Follow established dependency boundaries and import conventions.
-- Avoid circular dependencies.
-- Justify significant new dependencies before introducing them.
+- Manage dependencies exclusively with `uv` and commit `uv.lock` for reproducibility.
+- Declare runtime and dev dependencies in `pyproject.toml`. (Export `requirements.txt` only if required by Streamlit Community Cloud.)
+- Do not introduce new third-party packages without justification.
 
 ## 7. Error Handling and Logging Conventions
 
-Define implementation-specific practices for handling errors and recording application events.
-
-- Specify appropriate exception or error types.
-- Define consistent error propagation and handling patterns.
-- Avoid silently suppressing errors.
-- Define logging levels and message formats.
-- Use structured logging where appropriate.
-- Never expose credentials, secrets, or sensitive information in logs.
-
-Additional project-specific conventions: [Rules]
+- Validate inputs at module boundaries: ticker count (`2 <= len <= 20`), date range (`start < end`), valid enum values, rolling window (`>= 2` and `<= len(returns)`).
+- Surface user-facing errors cleanly in Streamlit via `st.error()` / `st.warning()` / `st.info()` instead of raw tracebacks.
+- Do not silently suppress exceptions.
 
 ## 8. Testing Code Conventions
 
-This section defines how tests should be written and organized. Testing scope, required verification activities, and acceptance criteria are defined in the PSD.
-
 ### 8.1 Test Organization
 
-- Test directory conventions: [Rules]
-- Test file naming: [Convention]
-- Test function or method naming: [Convention]
-- Test data and fixture organization: [Rules]
+- Test directory: `tests/` mirroring `src/correlation_heatmap/` (`test_data.py`, `test_correlation.py`).
+- Test functions named `test_<unit>_<scenario>_<expected>()`.
+- Shared synthetic DataFrames and mocked `yfinance` responses placed in `tests/conftest.py`.
 
 ### 8.2 Test Implementation
 
-- Define conventions for test structure and readability.
-- Specify mocking and dependency isolation practices.
-- Define test setup and teardown conventions.
-- Avoid unnecessary dependencies between individual tests.
-- Follow the project's selected testing framework conventions.
-
-### 8.3 Additional Testing Conventions
-
-[Project-specific rules]
+- Unit tests MUST be deterministic and MUST NOT make live network calls to `yfinance`.
+- Verify numerical results using `pytest.approx` or `np.testing.assert_allclose` with tolerance `1e-9`.
+- Run coverage via `uv run pytest --cov=correlation_heatmap --cov-report=term-missing`.
 
 ## 9. Project-Specific Implementation Restrictions
 
-Document coding practices that are prohibited or discouraged specifically within this project.
-
-Examples:
-
-- Avoid deprecated language or framework features.
-- Do not introduce alternative implementations of existing shared functionality without justification.
-- Avoid unnecessary global state.
-- Do not bypass established module interfaces.
-- Do not suppress static analysis warnings without justification.
-- Avoid implementation patterns known to cause compatibility or maintainability issues.
-
-Additional project-specific restrictions: [Rules]
+- Do not hardcode ticker symbols or rolling defaults inside `correlation.py`; pass them as parameters with documented defaults.
+- Do not mix UI widgets or Streamlit caching decorators into `data.py` or `correlation.py`.
+- Do not bypass `ruff`, `pyright`, or `pre-commit` checks without documented justification.
 
 ## 10. Exceptions and Deviations
 
-- Deviations from these standards MUST have a clear justification.
-- Significant deviations SHOULD be documented and reviewed.
-- Temporary exceptions SHOULD include a resolution plan when applicable.
-- Approved exceptions MUST NOT violate mandatory security, legal, or organizational requirements.
+Deviations require clear justification. Significant architectural or technical deviations should be recorded as an ADR in `docs/adr/`.
 
 ## 11. References and Supporting Materials
 
-Reference relevant official documentation and existing project configuration files.
-
-| Reference                         | Description                                 |
-| --------------------------------- | ------------------------------------------- |
-| [Official Language Documentation] | Language reference.                         |
-| [Framework Documentation]         | Framework reference.                        |
-| [Linter Configuration]            | Linting rules and configuration.            |
-| [Formatter Configuration]         | Formatting rules and configuration.         |
-| [Type Checker Configuration]      | Type checking configuration, if applicable. |
-| [Other References]                | Additional supporting materials.            |
+| Reference                 | Description                                                           |
+| ------------------------- | --------------------------------------------------------------------- |
+| PEP 8                     | Python style guide.                                                   |
+| Ruff Documentation        | Linting and formatting reference.                                     |
+| SciPy `cluster.hierarchy` | Linkage and leaf ordering documentation.                              |
+| `pyproject.toml`          | Authoritative dependency and tool configuration (created in Phase 7). |
 
 ## 12. Document Revision History
 
-| Version | Date         | Changes          | Author   |
-| ------- | ------------ | ---------------- | -------- |
-| 1.0.0   | [YYYY-MM-DD] | Initial document | [Author] |
+| Version | Date       | Changes       | Author    |
+| ------- | ---------- | ------------- | --------- |
+| 1.0.0   | 2026-12-26 | Initial draft | Agra Yuda |

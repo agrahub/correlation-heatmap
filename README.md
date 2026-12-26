@@ -1,30 +1,29 @@
-# [PROJECT NAME]
+# Correlation Heatmap
 
-> [A concise, one- or two-sentence description explaining what the project does and the problem it addresses.]
+> A modular, tested Python library and interactive Streamlit + Plotly web dashboard for exploring stock return correlations—with built-in educational explanations of every method, chart, and assumption.
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Features](#features)
-- [Demo / Screenshots](#demo--screenshots)
-- [Architecture & Methodology](#architecture--methodology)
-- [Technology Stack](#technology-stack)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Project Structure](#project-structure)
-- [Documentation](#documentation)
-- [Testing & Validation](#testing--validation)
-- [Deployment](#deployment)
-- [Limitations](#limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Acknowledgements](#acknowledgements)
-- [Contact](#contact)
+- [Overview](#1-overview)
+- [Features](#2-features)
+- [Demo / Screenshots](#3-demo--screenshots)
+- [Architecture & Methodology](#4-architecture--methodology)
+- [Technology Stack](#5-technology-stack)
+- [Prerequisites](#6-prerequisites)
+- [Installation](#7-installation)
+- [Usage](#8-usage)
+- [Configuration](#9-configuration)
+- [Project Structure](#10-project-structure)
+- [Documentation](#11-documentation)
+- [Testing & Validation](#12-testing--validation)
+- [Deployment](#13-deployment)
+- [Limitations](#14-limitations)
+- [Roadmap](#15-roadmap)
+- [Contributing](#16-contributing)
+- [License](#17-license)
+- [Contact](#18-contact)
 
 ---
 
@@ -32,216 +31,154 @@
 
 ## 1.1. Introduction
 
-[Provide a more detailed introduction to the project, its purpose, and its general functionality.]
+Correlation Heatmap retrieves historical stock prices via `yfinance`, cleans and aligns return series into a consistent `(Date index, ticker columns)` matrix, computes static, rolling, and clustered return correlations, and highlights the strongest positive and negative pairs. The calculation library is strictly decoupled from the Streamlit UI so it can be reused and tested independently.
 
 ## 1.2. Motivation
 
-[Explain why this project was developed and what problem, limitation, or opportunity motivated its creation.]
+Built as a standalone quantitative finance project (following _Returns Volatility Dashboard_) to understand correlation mechanics individually before potentially combining components into an aggregate portfolio/risk dashboard.
 
 ## 1.3. Objectives
 
-- [Objective 1]
-- [Objective 2]
-- [Objective 3]
+- Expose correlation assumptions transparently (price basis, frequency, missing-data alignment, return type, correlation method, rolling window).
+- Include clear **in-app educational explanations** right beside every major control and chart.
+- Maintain `>85%` `pytest` code coverage on the calculation library with zero live network calls in unit tests.
 
 ## 1.4. Intended Audience
 
-[Identify the intended users, developers, researchers, or other stakeholders.]
+Technical recruiters, hiring managers, quantitative finance beginners, and retail investors exploring stock diversification and co-movement.
 
 ---
 
 # 2. Features
 
-Describe the primary capabilities and functionalities of the project.
-
-- [Feature 1]: [Brief description]
-- [Feature 2]: [Brief description]
-- [Feature 3]: [Brief description]
+- **Static Correlation Matrix Heatmap:** Interactive heatmap (`-1` to `+1`, diverging color scale centered at `0`) with numeric annotations and hover details.
+- **Configurable Methodology:** Toggle price basis (`Adj Close` / `Close`), frequency (`Daily` / `Weekly` / `Monthly`), missing-data alignment (`drop` / `ffill`), return type (`simple` / `log`), and correlation method (`Pearson` / `Spearman` / `Kendall`).
+- **Clustered Heatmap:** Hierarchical clustering reordering via correlation distance $d = \sqrt{2(1 - \rho)}$ and `average` linkage (active when `>= 3` tickers are selected).
+- **Strongest Pairs Highlight:** Top 3 most positive and top 3 most negative unique off-diagonal pairs (auto-capped for small baskets).
+- **Rolling Correlation Over Time:** Multi-pair interactive line chart with an adjustable rolling window slider (in observations).
+- **In-App Educational Explanations:** Contextual tooltips and expandable "How to read this" panels explaining what each method measures and its limitations.
 
 ---
 
 # 3. Demo / Screenshots
 
-[Include screenshots, GIFs, videos, sample outputs, hardware photographs, or other visual demonstrations.]
-
-**Example:**
-
-[Optional: Provide a link to a live demonstration, video, or interactive deployment.]
+- **Live Demo:** [https://corrheat.yudaworks.com](https://corrheat.yudaworks.com)
+- **Screenshots:** ![Dashboard Overview](docs/assets/overview.png)
 
 ---
 
 # 4. Architecture & Methodology
 
-## 4.1. System Architecture
+The repository separates pure data loading (`data.py`), correlation math (`correlation.py`), and educational copy (`explanations.py`) from Plotly chart builders (`charts.py`) and the Streamlit UI (`app.py`).
 
-[Provide a high-level explanation of the system architecture and its major components.]
+```mermaid
+flowchart LR
+    U["User / Browser"] --> UI["app.py (Streamlit UI)"]
+    UI --> DATA["data.py (yfinance & Returns)"]
+    DATA --> CORR["correlation.py (Correlation & Clustering)"]
+    CORR --> CHARTS["charts.py (Plotly Figures)"]
+    EXP["explanations.py (In-App Education)"] --> UI
+    CHARTS --> UI
+```
 
-**Architecture Diagram:**
-
-[Insert architecture diagram / Mermaid diagram]
-
-## 4.2. Workflow
-
-[Explain the general operational workflow, data flow, or processing pipeline.]
-
-**Workflow Diagram:**
-
-[Insert flowchart / sequence diagram]
-
-## 4.3. Methodology / Technical Approach
-
-[Describe important algorithms, mathematical models, engineering methods, processing techniques, or design approaches used in the project.]
+Detailed mathematical formulas and assumptions will be documented in `docs/methodology.md` during implementation.
 
 ---
 
 # 5. Technology Stack
 
-List the primary technologies, frameworks, libraries, tools, and components used.
-
-| Technology / Tool | Version   | Purpose   |
-| ----------------- | --------- | --------- |
-| [Technology 1]    | [Version] | [Purpose] |
-| [Technology 2]    | [Version] | [Purpose] |
-| [Technology 3]    | [Version] | [Purpose] |
-
-_For hardware-oriented projects, include relevant microcontrollers, sensors, ICs, instruments, and electronic components._
+| Technology / Tool                 | Version                | Purpose                                                          |
+| --------------------------------- | ---------------------- | ---------------------------------------------------------------- |
+| Python                            | `>=3.12` (local: 3.14) | Core language                                                    |
+| `uv`                              | Latest compatible      | Environment and lockfile management                              |
+| `pandas` / `numpy`                | Latest compatible      | Time-series alignment, returns, numerical computation            |
+| `scipy`                           | Latest compatible      | Hierarchical clustering (`linkage`, `squareform`, `leaves_list`) |
+| `yfinance`                        | Latest compatible      | Historical stock price retrieval                                 |
+| `plotly`                          | Latest compatible      | Interactive visualizations                                       |
+| `streamlit`                       | Latest compatible      | Web dashboard UI                                                 |
+| `pytest` / `pytest-cov`           | Latest compatible      | Automated testing and coverage                                   |
+| `ruff` / `pyright` / `pre-commit` | Latest compatible      | Linting, formatting, type checking, commit hooks                 |
 
 ---
 
 # 6. Prerequisites
 
-Describe the requirements that must be satisfied before installing or using the project.
-
-## 6.1. Software Requirements
-
-- [Operating System]
-- [Programming Language and Version]
-- [Required Runtime / Framework]
-- [Additional Dependencies]
-
-## 6.2. Hardware Requirements
-
-_Applicable to projects involving physical hardware._
-
-| Component     | Minimum Specification | Purpose   |
-| ------------- | --------------------- | --------- |
-| [Component 1] | [Specification]       | [Purpose] |
-| [Component 2] | [Specification]       | [Purpose] |
-
-## 6.3. External Dependencies
-
-[List required external services, APIs, datasets, packages, or other resources.]
+- `uv`
+- Python `>=3.12`
+- Git
+- Internet access (for fetching live stock data via `yfinance`)
 
 ---
 
 # 7. Installation
 
-Provide step-by-step instructions for obtaining and setting up the project.
-
-## 7.1. Clone the Repository
-
-```
-git clone https://github.com/username/project-name.git
-cd project-name
+```bash
+git clone https://github.com/agrahub/correlation-heatmap.git
+cd correlation-heatmap
+uv sync
+uv run pre-commit install  # mandatory: runs ruff + pyright checks on git commit
 ```
 
-## 7.2. Install Dependencies
-
-[Provide the appropriate commands for installing project dependencies.]
-
-```
-# Example
-pip install -r requirements.txt
-```
-
-## 7.3. Additional Setup
-
-[Describe additional configuration, environment setup, hardware connections, database initialization, or other required preparation.]
+_(Note: `pyproject.toml`, `uv.lock`, and package files will be created during repository initialization.)_
 
 ---
 
 # 8. Usage
 
-Explain how to operate or interact with the project.
-
-## 8.1. Quick Start
-
-[Provide the simplest possible example demonstrating how to run or use the project.]
-
+```bash
+# [Placeholder — confirm exact entry command after repository initialization]
+uv run streamlit run src/correlation_heatmap/app.py
 ```
-# Example
-python main.py
-```
-
-## 8.2. Usage Examples
-
-[Provide practical usage examples, commands, code snippets, input/output examples, or operating procedures.]
-
-### Example 1: [Use Case]
-
-```
-# Example code
-```
-
-### Example 2: [Use Case]
-
-```
-# Example code
-```
-
-## 8.3. Input & Output
-
-[Describe the expected input formats, processing behavior, and resulting outputs.]
 
 ---
 
 # 9. Configuration
 
-[Explain configurable parameters, environment variables, configuration files, and customization options.]
-
-| Parameter     | Description   | Default Value |
-| ------------- | ------------- | ------------- |
-| [PARAMETER_1] | [Description] | [Value]       |
-| [PARAMETER_2] | [Description] | [Value]       |
-
-_Include only parameters relevant to the project._
+| Parameter          | Description                         | Default Value                         |
+| ------------------ | ----------------------------------- | ------------------------------------- |
+| Tickers            | Stocks to compare (2–20 tickers)    | `AAPL`, `MSFT`, `GOOGL`, `JPM`, `XOM` |
+| Lookback           | Historical date range               | 3 years ending today                  |
+| Price Basis        | `Adj Close` or raw `Close`          | `Adj Close`                           |
+| Frequency          | Resampling frequency                | Daily (`D`)                           |
+| Missing Data       | Alignment policy (`drop` / `ffill`) | `drop`                                |
+| Return Type        | `simple` or `log`                   | `simple`                              |
+| Correlation Method | `pearson`, `spearman`, or `kendall` | `pearson`                             |
+| Rolling Window     | Observations per window             | `63` (D) / `12` (W) / `12` (M)        |
+| Cache TTL          | Streamlit `yfinance` cache lifetime | `3600` seconds (1 hour)               |
 
 ---
 
 # 10. Project Structure
 
-Provide an overview of the repository's directory and file organization.
-
-```
-project-name/
+```text
+correlation-heatmap/
 ├── src/
-│   └── ...
+│   └── correlation_heatmap/
+│       ├── __init__.py
+│       ├── data.py
+│       ├── correlation.py
+│       ├── charts.py
+│       ├── explanations.py
+│       └── app.py
 ├── tests/
-│   └── ...
 ├── docs/
-│   └── ...
-├── examples/
-│   └── ...
+│   ├── PROJECT_SPECIFICATION.md
+│   ├── PROJECT_CODING_STANDARDS.md
+│   ├── methodology.md          # Planned during implementation
+│   └── adr/
+│       └── 0001-deployment-and-clustering.md
+├── AGENTS.md
+├── SOFTWARE_DEVELOPMENT_GUIDELINES.md
 ├── README.md
 ├── LICENSE
-└── [configuration files]
+├── .pre-commit-config.yaml
+├── uv.lock
+└── pyproject.toml
 ```
-
-Explain important directories and files when necessary.
-
-| Directory / File | Description                                 |
-| ---------------- | ------------------------------------------- |
-| `src/`           | Main source code                            |
-| `tests/`         | Automated tests and validation              |
-| `docs/`          | Project documentation                       |
-| `examples/`      | Usage examples                              |
-| `README.md`      | Project introduction and usage instructions |
 
 ---
 
 # 11. Documentation
-
-Provide links to additional project documentation.
 
 | Document                                                              | Description                                                         |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -255,99 +192,57 @@ Provide links to additional project documentation.
 
 # 12. Testing & Validation
 
-## 12.1. Running Tests
-
-[Explain how to execute the project's tests.]
-
-```
-# Example
-pytest
+```bash
+uv run pytest --cov=correlation_heatmap --cov-report=term-missing
+uv run ruff check .
+uv run pyright
 ```
 
-## 12.2. Validation Methodology
-
-[Describe the methods used to verify the correctness, reliability, performance, or accuracy of the project.]
-
-## 12.3. Results
-
-[Summarize relevant test results, benchmarks, measurements, or experimental findings.]
-
-_For research and engineering projects, include relevant evaluation metrics and experimental conditions._
+Target: `>85%` coverage on `src/correlation_heatmap/` calculation modules with zero live network calls in unit tests.
 
 ---
 
 # 13. Deployment
 
-_Applicable to projects that require deployment, distribution, or physical implementation._
-
-[Explain how to deploy, publish, distribute, flash, assemble, or otherwise make the project operational.]
+Target platform: **Streamlit Community Cloud** connected to this GitHub repository, routed through **Cloudflare** custom domain / single redirect at `https://corrheat.yudaworks.com`. Final deployment steps will be updated once live.
 
 ---
 
 # 14. Limitations
 
-Document known limitations, restrictions, and unresolved issues.
-
-- [Limitation 1]
-- [Limitation 2]
-- [Limitation 3]
+- Not investment advice; strictly educational and analytical.
+- Depends on Yahoo Finance data availability via `yfinance`.
+- Daily correlations across assets in different time zones can appear understated due to non-overlapping trading hours (try weekly/monthly frequency).
 
 ---
 
 # 15. Roadmap
 
-List planned improvements, features, and development milestones.
-
-- [Planned feature / improvement 1]
-- [Planned feature / improvement 2]
-- [Planned feature / improvement 3]
-- [Completed feature / milestone]
+- [ ] v1: Core library, `explanations.py`, `pytest` suite (`>85%` coverage), Streamlit + Plotly dashboard, public deployment at `corrheat.yudaworks.com`.
+- [ ] v2: Inline dendrogram option, calendar/missing-date diagnostics UI, market regime comparisons, CSV/image export, eventual integration into an aggregate quant dashboard.
 
 ---
 
 # 16. Contributing
 
-Contributions, suggestions, bug reports, and improvements are welcome.
-
-## 16.1. How to Contribute
-
 1. Fork the repository.
 2. Create a new branch for your changes.
-3. Implement your changes.
-4. Run relevant tests and validation.
-5. Commit your changes with a descriptive message.
-6. Submit a pull request.
-
-## 16.2. Reporting Issues
-
-[Explain how users can report bugs, request features, or submit feedback.]
+3. Implement changes following `docs/PROJECT_CODING_STANDARDS.md`.
+4. Ensure `uv run pre-commit run --all-files` and `uv run pytest` pass.
+5. Submit a pull request.
 
 ---
 
 # 17. License
 
-This project is distributed under the [LICENSE NAME](LICENSE) License.
-
-See the `LICENSE` file for more information.
+This project is distributed under the [MIT](LICENSE) License.
 
 ---
 
-# 18. Acknowledgements
+# 18. Contact
 
-[Credit individuals, organizations, open-source projects, datasets, research papers, or other resources that contributed to the project.]
+**Author:** Agra Yuda
 
----
-
-# 19. Contact
-
-**Author:** [Your Name]
-
-- GitHub: [GitHub Profile]
-- Email: [Email Address]
-- Website / Portfolio: [Website URL]
-
-For questions, suggestions, or collaboration inquiries, feel free to reach out.
-
----
-
-**END OF DOCUMENT**
+- GitHub: https://github.com/agrahub
+- Email: hub.agrayuda@gmail.com
+- Live App: https://corrheat.yudaworks.com

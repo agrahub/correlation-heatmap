@@ -1,13 +1,13 @@
 # SOFTWARE DEVELOPMENT GUIDELINES (SDG)
 
 > **Document purpose:** Establish a consistent, technology-agnostic engineering philosophy, development practices, and quality standards applicable across all software development projects.
->
+> 
 > **Scope:** All software projects, regardless of programming language, framework, architecture, platform, application domain, or development methodology.
->
+> 
 > **Document classification:** General Engineering Guidelines
->
+> 
 > **Document status:** Active
->
+> 
 > **Applicability:** Project-independent
 
 ---
@@ -42,11 +42,11 @@ These guidelines apply to, but are not limited to:
 
 The following terminology defines the level of obligation associated with each guideline.
 
-| Term                | Interpretation                                                                 |
-| ------------------- | ------------------------------------------------------------------------------ |
-| MUST / MUST NOT     | Mandatory requirement or prohibition.                                          |
-| SHOULD / SHOULD NOT | Strong recommendation that may be deviated from with sufficient justification. |
-| MAY                 | Optional practice that can be adopted when appropriate.                        |
+|Term|Interpretation|
+|---|---|
+|MUST / MUST NOT|Mandatory requirement or prohibition.|
+|SHOULD / SHOULD NOT|Strong recommendation that may be deviated from with sufficient justification.|
+|MAY|Optional practice that can be adopted when appropriate.|
 
 ## 1.4. Guiding Philosophy
 
@@ -71,13 +71,13 @@ All software development activities SHOULD be guided by the following principles
 
 Apply SOLID principles where object-oriented design is appropriate.
 
-| Principle                             | Description                                                                                                        |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Single Responsibility Principle (SRP) | A module or class should have one well-defined responsibility.                                                     |
-| Open/Closed Principle (OCP)           | Software entities should be extensible without requiring unnecessary modification of existing behavior.            |
-| Liskov Substitution Principle (LSP)   | Subtypes should be usable wherever their base types are expected without violating correctness.                    |
-| Interface Segregation Principle (ISP) | Interfaces should remain focused rather than forcing consumers to depend on unnecessary functionality.             |
-| Dependency Inversion Principle (DIP)  | High-level components should depend on abstractions rather than concrete implementation details where appropriate. |
+|Principle|Description|
+|---|---|
+|Single Responsibility Principle (SRP)|A module or class should have one well-defined responsibility.|
+|Open/Closed Principle (OCP)|Software entities should be extensible without requiring unnecessary modification of existing behavior.|
+|Liskov Substitution Principle (LSP)|Subtypes should be usable wherever their base types are expected without violating correctness.|
+|Interface Segregation Principle (ISP)|Interfaces should remain focused rather than forcing consumers to depend on unnecessary functionality.|
+|Dependency Inversion Principle (DIP)|High-level components should depend on abstractions rather than concrete implementation details where appropriate.|
 
 SOLID principles MUST NOT be applied mechanically when they introduce unnecessary abstractions or complexity.
 
@@ -214,15 +214,15 @@ Programming paradigms SHOULD be selected based on the problem domain, implementa
 
 Supported paradigms include:
 
-| Paradigm                          | General Application                                                       |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| Procedural                        | Sequential processing and straightforward operations.                     |
-| Object-Oriented Programming (OOP) | Systems involving encapsulated state, behavior, and object relationships. |
-| Functional Programming            | Transformations, composition, immutability, and predictable computations. |
-| Declarative Programming           | Describing desired outcomes rather than implementation procedures.        |
-| Event-Driven Programming          | Systems responding to events and asynchronous interactions.               |
-| Reactive Programming              | Systems involving asynchronous data streams and propagation of changes.   |
-| Concurrent / Parallel Programming | Systems requiring overlapping or simultaneous execution.                  |
+|Paradigm|General Application|
+|---|---|
+|Procedural|Sequential processing and straightforward operations.|
+|Object-Oriented Programming (OOP)|Systems involving encapsulated state, behavior, and object relationships.|
+|Functional Programming|Transformations, composition, immutability, and predictable computations.|
+|Declarative Programming|Describing desired outcomes rather than implementation procedures.|
+|Event-Driven Programming|Systems responding to events and asynchronous interactions.|
+|Reactive Programming|Systems involving asynchronous data streams and propagation of changes.|
+|Concurrent / Parallel Programming|Systems requiring overlapping or simultaneous execution.|
 
 ### General Rules
 
@@ -427,15 +427,15 @@ Testing SHOULD provide evidence that the software behaves according to its requi
 
 Use appropriate testing levels based on project complexity.
 
-| Testing Type        | Purpose                                                         |
-| ------------------- | --------------------------------------------------------------- |
-| Unit Testing        | Verify individual functions, methods, or components.            |
-| Integration Testing | Verify interactions between components.                         |
-| System Testing      | Verify the complete system against its requirements.            |
-| Acceptance Testing  | Verify whether the solution satisfies stakeholder expectations. |
-| Regression Testing  | Detect unintended behavior changes after modifications.         |
-| Performance Testing | Evaluate speed, resource consumption, and system capacity.      |
-| Security Testing    | Identify security weaknesses and vulnerabilities.               |
+|Testing Type|Purpose|
+|---|---|
+|Unit Testing|Verify individual functions, methods, or components.|
+|Integration Testing|Verify interactions between components.|
+|System Testing|Verify the complete system against its requirements.|
+|Acceptance Testing|Verify whether the solution satisfies stakeholder expectations.|
+|Regression Testing|Detect unintended behavior changes after modifications.|
+|Performance Testing|Evaluate speed, resource consumption, and system capacity.|
+|Security Testing|Identify security weaknesses and vulnerabilities.|
 
 ## 9.3. Testing Requirements
 
@@ -796,20 +796,20 @@ Changes to this document MUST be deliberate and version-controlled.
 
 The following references provide foundations and further guidance for the practices described in this document.
 
-| Reference                     | Subject                                            |
-| ----------------------------- | -------------------------------------------------- |
-| ISO/IEC 12207                 | Software life cycle processes.                     |
-| ISO/IEC 25010                 | Software and systems quality models.               |
-| ISO/IEC/IEEE 29148            | Requirements engineering.                          |
-| ISO/IEC 5055                  | Automated source code quality measurement.         |
-| ISO/IEC 27001                 | Information security management systems.           |
-| ISO/IEC 27034                 | Application security.                              |
-| ISO/IEC/IEEE 42010            | Architecture description.                          |
-| OWASP ASVS                    | Application security verification.                 |
-| OWASP Secure Coding Practices | Secure software development practices.             |
-| SEI CERT Coding Standards     | Secure coding conventions for supported languages. |
-| RFC 2119                      | Key words for interpreting normative requirements. |
-| Semantic Versioning 2.0.0     | Software versioning conventions.                   |
+|Reference|Subject|
+|---|---|
+|ISO/IEC 12207|Software life cycle processes.|
+|ISO/IEC 25010|Software and systems quality models.|
+|ISO/IEC/IEEE 29148|Requirements engineering.|
+|ISO/IEC 5055|Automated source code quality measurement.|
+|ISO/IEC 27001|Information security management systems.|
+|ISO/IEC 27034|Application security.|
+|ISO/IEC/IEEE 42010|Architecture description.|
+|OWASP ASVS|Application security verification.|
+|OWASP Secure Coding Practices|Secure software development practices.|
+|SEI CERT Coding Standards|Secure coding conventions for supported languages.|
+|RFC 2119|Key words for interpreting normative requirements.|
+|Semantic Versioning 2.0.0|Software versioning conventions.|
 
 These references are supporting resources, not a declaration of compliance with the listed standards.
 
@@ -819,23 +819,23 @@ These references are supporting resources, not a declaration of compliance with 
 
 ## 22.1. Document Information
 
-| Attribute        | Details                                    |
-| ---------------- | ------------------------------------------ |
-| Document Name    | Software Development Guidelines            |
-| Abbreviation     | SDG                                        |
-| Document Version | 1.0.0                                      |
-| Status           | Active                                     |
-| Classification   | Project-Independent Engineering Guidelines |
-| Scope            | All software development projects          |
-| Owner            | [Maintainer / Organization]                |
-| Initial Release  | [YYYY-MM-DD]                               |
-| Last Updated     | [YYYY-MM-DD]                               |
+|Attribute|Details|
+|---|---|
+|Document Name|Software Development Guidelines|
+|Abbreviation|SDG|
+|Document Version|1.0.0|
+|Status|Active|
+|Classification|Project-Independent Engineering Guidelines|
+|Scope|All software development projects|
+|Owner|[Maintainer / Organization]|
+|Initial Release|[YYYY-MM-DD]|
+|Last Updated|[YYYY-MM-DD]|
 
 ## 22.2. Revision History
 
-| Version | Date         | Description      |
-| ------- | ------------ | ---------------- |
-| 1.0.0   | [YYYY-MM-DD] | Initial release. |
+|Version|Date|Description|
+|---|---|---|
+|1.0.0|[YYYY-MM-DD]|Initial release.|
 
 ---
 

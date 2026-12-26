@@ -52,3 +52,6 @@ typeCheckingMode = "standard"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--cov=correlation_heatmap --cov-report=term-missing"
+
+[tool.coverage.run]
+omit = ["src/correlation_heatmap/app.py"]

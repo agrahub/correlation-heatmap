@@ -121,7 +121,7 @@ def main() -> None:
         frequency: Frequency = _FREQUENCY_LABELS[frequency_label]
 
         price_basis: PriceBasis = st.radio(
-            "Price basis",
+            "Price Basis",
             options=("Adj Close", "Close"),
             index=0,
             horizontal=True,
@@ -129,14 +129,14 @@ def main() -> None:
         )
 
         missing_policy: MissingDataPolicy = st.radio(
-            "Missing data alignment",
+            "Missing Data Alignment",
             options=("drop", "ffill"),
             index=0,
             horizontal=True,
             help=SIDEBAR_TOOLTIPS["missing_data"],
         )
         return_type: ReturnType = st.radio(
-            "Return type",
+            "Return Type",
             options=("simple", "log"),
             index=0,
             horizontal=True,
